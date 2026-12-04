@@ -2,7 +2,7 @@
 # Stage: uv
 # From: ghcr.io/astral-sh/uv:python3.14-alpine
 ##################################################
-FROM ghcr.io/astral-sh/uv:python3.14-alpine@sha256:179094b1d334e618d67378ecbe2a4e94cb58493d787a1cc4d41881c48140f533 AS uv
+FROM ghcr.io/astral-sh/uv:python3.14-alpine@sha256:3e4ac99e17e410399eeb230114c40ce8746a0cf5895e22f3623a76063398baff AS uv
 
 ##################################################
 # Stage: builder
