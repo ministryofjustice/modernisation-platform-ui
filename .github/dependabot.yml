@@ -4,18 +4,51 @@
 
 version: 2
 
+# Dependency management strategy:
+# ministryofjustice/modernisation-platform#8211
+#
+# Major and minor/patch version updates are grouped separately, with both
+# checked monthly to reduce routine Dependabot PR noise.
+#
+# Monthly is a compromise, not the ticket's proposed fortnightly major
+# and six-monthly minor/patch cadence.
+#
+# Dependabot alerts and security updates must be enabled separately in
+# repository/org settings; security updates do not wait for this schedule.
+
 updates:
-  # Dependency management strategy:
-  # ministryofjustice/modernisation-platform#8211
-  #
-  # Major and minor/patch version updates are grouped separately, with both
-  # checked monthly to reduce routine Dependabot PR noise.
-  #
-  # Monthly is a compromise, not the ticket's proposed fortnightly major
-  # and six-monthly minor/patch cadence.
-  #
-  # Dependabot alerts and security updates must be enabled separately in
-  # repository/org settings; security updates do not wait for this schedule.
+
+  - package-ecosystem: "docker"
+    directories:
+      - '/'
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    groups:
+      docker-major:
+        update-types:
+          - "major"
+      docker-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "docker-compose"
+    directories:
+      - '/contrib'
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    groups:
+      docker-compose-major:
+        update-types:
+          - "major"
+      docker-compose-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -32,33 +65,34 @@ updates:
           - "minor"
           - "patch"
 
-  - package-ecosystem: "docker"
+  - package-ecosystem: "helm"
     directories:
-      - "/"
+      - '/helm/modernisation-platform-ui'
     schedule:
       interval: "monthly"
     cooldown:
       default-days: 7
     groups:
-      docker-major:
+      helm-major:
         update-types:
           - "major"
-      docker-minor-patch:
+      helm-minor-patch:
         update-types:
           - "minor"
           - "patch"
-  - package-ecosystem: "pip"
+
+  - package-ecosystem: "uv"
     directories:
-      - "/"
+      - '/'
     schedule:
       interval: "monthly"
     cooldown:
       default-days: 7
     groups:
-      pip-major:
+      uv-major:
         update-types:
           - "major"
-      pip-minor-patch:
+      uv-minor-patch:
         update-types:
           - "minor"
           - "patch"
