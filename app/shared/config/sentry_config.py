@@ -19,7 +19,6 @@ def configure_sentry(dsn_key: str, environment: str) -> None:
             dsn=dsn_key,
             environment=environment,
             integrations=[FlaskIntegration()],
-            enable_tracing=True,
             traces_sample_rate=0.1,
         )
         logger.info("Sentry configured successfully")
