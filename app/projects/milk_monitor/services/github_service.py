@@ -334,8 +334,8 @@ def get_dependabot_prs() -> dict:
     from the Modernisation Platform team. Returns count and message list with
     CI check status for each PR.
     
-    Uses the GitHub Search API's archived:false filter to exclude archived repos
-    at query time, avoiding additional API calls per PR.
+    Verify archive status using live repository metadata because search results
+    can include archived repositories. Check each repository once per refresh.
     """
     headers = get_github_headers()
     if not headers:
@@ -364,6 +364,20 @@ def get_dependabot_prs() -> dict:
             if pr["repository_url"].replace("https://api.github.com/repos/", "")
             != "ministryofjustice/modernisation-platform-environments"
         ]
+
+        def _is_repo_archived(repo_url: str) -> bool:
+            try:
+                repo_response = requests.get(repo_url, headers=headers, timeout=5)
+                repo_response.raise_for_status()
+                return repo_response.json()["archived"]
+            except requests.RequestException as e:
+                logger.warning(f"Failed to check archived status for {repo_url}: {e}")
+                return False
+
+        repo_urls = list(dict.fromkeys(pr["repository_url"] for pr in prs))
+        with ThreadPoolExecutor(max_workers=10) as executor:
+            archived_by_repo = dict(zip(repo_urls, executor.map(_is_repo_archived, repo_urls)))
+        prs = [pr for pr in prs if not archived_by_repo[pr["repository_url"]]]
 
         def _build_pr_message(pr: dict) -> dict:
             repo_full_name = pr["repository_url"].replace(
